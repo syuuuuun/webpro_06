@@ -1,9 +1,11 @@
+"use strict";
 const express = require("express");
 const app = express();
 
 app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
-
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 let station = [
   { id:1, code:"JE01", name:"東京駅"},
   { id:2, code:"JE07", name:"舞浜駅"},
@@ -12,7 +14,132 @@ let station = [
   { id:5, code:"JE14", name:"海浜幕張駅"},
   { id:6, code:"JE05", name:"新浦安駅"},
 ];
+//本の部分
+let books = [
+  {
+    id: 1,
+    title: "書名",
+    author: "著者名",
+    publisher: "出版社名",
+    isbn: "ISBN",
+    year: 2020
+  }
+];
+//gameの部分
+let games = [
+  {
+    id: 1,
+    title: "作品名",
+    developer: "開発会社名",
+    platform: "対応機種",
+    genre: "ジャンル",
+    releaseDate: "2025-01-01"
+  }
+];
+//課題管理の部分
+let assignments = [
+  {
+    id: 1,
+    title: "課題名",
+    subject: "科目名",
+    deadline: "2026-12-27T23:59",
+    status: "未提出",
+    description: "課題の詳細"
+  }
+];
+ // 一覧取得
+app.get("/api/books", (req, res) => {
+  res.json(books);
+});
 
+// 詳細取得
+app.get("/api/books/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const book = books.find(b => b.id === id);
+
+  if (!book) {
+    return res.status(404).json({ error: "本が見つかりません" });
+  }
+
+  res.json(book);
+});
+
+// 次に登録する本のID
+let nextBookId = Math.max(0, ...books.map(b => b.id)) + 1;
+
+// 新規登録
+app.post("/api/books", (req, res) => {
+  const book = {
+    id: nextBookId++,
+    title: req.body.title,
+    author: req.body.author,
+    publisher: req.body.publisher,
+    isbn: req.body.isbn,
+    year: Number(req.body.year)
+  };
+
+  books.push(book);
+  res.status(201).json(book);
+});
+
+// 更新
+app.put("/api/books/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const book = books.find(b => b.id === id);
+
+  if (!book) {
+    return res.status(404).json({ error: "本が見つかりません" });
+  }
+
+  book.title = req.body.title;
+  book.author = req.body.author;
+  book.publisher = req.body.publisher;
+  book.isbn = req.body.isbn;
+  book.year = Number(req.body.year);
+
+  res.json(book);
+});
+
+// 削除
+app.delete("/api/books/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = books.findIndex(b => b.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: "本が見つかりません" });
+  }
+
+  books.splice(index, 1);
+  res.json({ message: "削除しました" });
+});
+
+
+
+
+// 蔵書一覧画面
+app.get("/books", (req, res) => {
+  res.render("books", { mode: "list", id: "" });
+});
+
+// 新規登録画面
+app.get("/books/create", (req, res) => {
+  res.render("books", { mode: "create", id: "" });
+});
+
+// 編集画面
+app.get("/books/edit/:id", (req, res) => {
+  res.render("books", { mode: "edit", id: req.params.id });
+});
+
+// 削除確認画面
+app.get("/books/delete/:id", (req, res) => {
+  res.render("books", { mode: "delete", id: req.params.id });
+});
+
+// 詳細画面
+app.get("/books/:id", (req, res) => {
+  res.render("books", { mode: "detail", id: req.params.id });
+});
 app.get("/keiyo", (req, res) => {
   // 本来ならここにDBとのやり取りが入る
   // ここ変えたよ：スライド8の表形式のテンプレートで一覧を表示する。
@@ -116,3 +243,8 @@ app.get("/janken", (req, res) => {
 });
 
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
+
+
+app.get("/", (req, res) => {
+  res.send("トップページ");
+});

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>蔵書情報管理システム</title>
+</head>
+<body data-mode="<%= mode %>" data-id="<%= id %>">
+
+  <h1>蔵書情報管理システム</h1>
+
+  <% if (mode === "list") { %>
+
+    <h2>蔵書一覧</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>書名</th>
+          <th>著者</th>
+        </tr>
+      </thead>
+      <tbody id="book-list"></tbody>
+    </table>
+
+    <a href="/books/create">新規登録</a>
+
+  <% } else if (mode === "detail" || mode === "delete") { %>
+
+    <h2>蔵書詳細</h2>
+    <div id="book-detail"></div>
+
+    <% if (mode === "delete") { %>
+      <p>このデータを削除しますか？</p>
+      <button id="delete-button">削除する</button>
+      <a href="/books/<%= id %>">キャンセル</a>
+    <% } else { %>
+      <a href="/books/edit/<%= id %>">編集</a>
+      <a href="/books/delete/<%= id %>">削除</a>
+    <% } %>
+
+  <% } else { %>
+
+    <h2><%= mode === "edit" ? "編集" : "新規登録" %></h2>
+
+    <form id="book-form">
+      <p>書名：<input name="title" required></p>
+      <p>著者：<input name="author" required></p>
+      <p>出版社：<input name="publisher" required></p>
+      <p>ISBN：<input name="isbn" required></p>
+      <p>出版年：<input type="number" name="year" required></p>
+      <button type="submit">保存</button>
+    </form>
+
+  <% } %>
+
+  <p id="error"></p>
+
+  <a href="/books">一覧へ戻る</a>
+  <a href="/">トップへ戻る</a>
+
+  <script src="/public/books.js"></script>
+</body>
+</html>
