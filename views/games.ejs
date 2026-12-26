@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ゲーム作品情報管理システム</title>
+</head>
+<body data-mode="<%= mode %>" data-id="<%= id %>">
+
+  <h1>ゲーム作品情報管理システム</h1>
+
+  <% if (mode === "list") { %>
+
+    <h2>ゲーム作品一覧</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>作品名</th>
+          <th>対応機種</th>
+        </tr>
+      </thead>
+      <tbody id="game-list"></tbody>
+    </table>
+
+    <a href="/games/create">新規登録</a>
+
+  <% } else if (mode === "detail" || mode === "delete") { %>
+
+    <h2>ゲーム作品詳細</h2>
+    <div id="game-detail"></div>
+
+    <% if (mode === "delete") { %>
+      <p>このデータを削除しますか？</p>
+      <button id="delete-button">削除する</button>
+      <a href="/games/<%= id %>">キャンセル</a>
+    <% } else { %>
+      <a href="/games/edit/<%= id %>">編集</a>
+      <a href="/games/delete/<%= id %>">削除</a>
+    <% } %>
+
+  <% } else { %>
+
+    <h2><%= mode === "edit" ? "編集" : "新規登録" %></h2>
+
+    <form id="game-form">
+      <p>作品名：<input name="title" required></p>
+      <p>開発会社：<input name="developer" required></p>
+      <p>対応機種：<input name="platform" required></p>
+      <p>ジャンル：<input name="genre" required></p>
+      <p>発売日：<input type="date" name="releaseDate" required></p>
+      <button type="submit">保存</button>
+    </form>
+
+  <% } %>
+
+  <p id="error"></p>
+
+  <a href="/games">一覧へ戻る</a>
+  <a href="/">トップへ戻る</a>
+
+  <script src="/public/games.js"></script>
+</body>
+</html>

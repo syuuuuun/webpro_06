@@ -36,6 +36,99 @@ let games = [
     releaseDate: "2025-01-01"
   }
 ];
+
+
+// 一覧取得
+app.get("/api/games", (req, res) => {
+  res.json(games);
+});
+
+// 詳細取得
+app.get("/api/games/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const game = games.find(g => g.id === id);
+
+  if (!game) {
+    return res.status(404).json({ error: "ゲーム作品が見つかりません" });
+  }
+
+  res.json(game);
+});
+
+// 次に登録するゲームのID
+let nextGameId = Math.max(0, ...games.map(g => g.id)) + 1;
+
+// 新規登録
+app.post("/api/games", (req, res) => {
+  const game = {
+    id: nextGameId++,
+    title: req.body.title,
+    developer: req.body.developer,
+    platform: req.body.platform,
+    genre: req.body.genre,
+    releaseDate: req.body.releaseDate
+  };
+
+  games.push(game);
+  res.status(201).json(game);
+});
+
+// 更新
+app.put("/api/games/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const game = games.find(g => g.id === id);
+
+  if (!game) {
+    return res.status(404).json({ error: "ゲーム作品が見つかりません" });
+  }
+
+  game.title = req.body.title;
+  game.developer = req.body.developer;
+  game.platform = req.body.platform;
+  game.genre = req.body.genre;
+  game.releaseDate = req.body.releaseDate;
+
+  res.json(game);
+});
+
+// 削除
+app.delete("/api/games/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = games.findIndex(g => g.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: "ゲーム作品が見つかりません" });
+  }
+
+  games.splice(index, 1);
+  res.json({ message: "削除しました" });
+});
+
+// 一覧画面
+app.get("/games", (req, res) => {
+  res.render("games", { mode: "list", id: "" });
+});
+
+// 新規登録画面
+app.get("/games/create", (req, res) => {
+  res.render("games", { mode: "create", id: "" });
+});
+
+// 編集画面
+app.get("/games/edit/:id", (req, res) => {
+  res.render("games", { mode: "edit", id: req.params.id });
+});
+
+// 削除確認画面
+app.get("/games/delete/:id", (req, res) => {
+  res.render("games", { mode: "delete", id: req.params.id });
+});
+
+// 詳細画面
+app.get("/games/:id", (req, res) => {
+  res.render("games", { mode: "detail", id: req.params.id });
+});
+
 //課題管理の部分
 let assignments = [
   {
@@ -47,6 +140,97 @@ let assignments = [
     description: "課題の詳細"
   }
 ];
+// 一覧取得
+app.get("/api/assignments", (req, res) => {
+  res.json(assignments);
+});
+
+// 詳細取得
+app.get("/api/assignments/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const assignment = assignments.find(a => a.id === id);
+
+  if (!assignment) {
+    return res.status(404).json({ error: "課題が見つかりません" });
+  }
+
+  res.json(assignment);
+});
+
+// 次に登録する課題のID
+let nextAssignmentId = Math.max(0, ...assignments.map(a => a.id)) + 1;
+
+// 新規登録
+app.post("/api/assignments", (req, res) => {
+  const assignment = {
+    id: nextAssignmentId++,
+    title: req.body.title,
+    subject: req.body.subject,
+    deadline: req.body.deadline,
+    status: req.body.status,
+    description: req.body.description
+  };
+
+  assignments.push(assignment);
+  res.status(201).json(assignment);
+});
+
+// 更新
+app.put("/api/assignments/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const assignment = assignments.find(a => a.id === id);
+
+  if (!assignment) {
+    return res.status(404).json({ error: "課題が見つかりません" });
+  }
+
+  assignment.title = req.body.title;
+  assignment.subject = req.body.subject;
+  assignment.deadline = req.body.deadline;
+  assignment.status = req.body.status;
+  assignment.description = req.body.description;
+
+  res.json(assignment);
+});
+
+// 削除
+app.delete("/api/assignments/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = assignments.findIndex(a => a.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: "課題が見つかりません" });
+  }
+
+  assignments.splice(index, 1);
+  res.json({ message: "削除しました" });
+});
+
+// 一覧画面
+app.get("/assignments", (req, res) => {
+  res.render("assignments", { mode: "list", id: "" });
+});
+
+// 新規登録画面
+app.get("/assignments/create", (req, res) => {
+  res.render("assignments", { mode: "create", id: "" });
+});
+
+// 編集画面
+app.get("/assignments/edit/:id", (req, res) => {
+  res.render("assignments", { mode: "edit", id: req.params.id });
+});
+
+// 削除確認画面
+app.get("/assignments/delete/:id", (req, res) => {
+  res.render("assignments", { mode: "delete", id: req.params.id });
+});
+
+// 詳細画面
+app.get("/assignments/:id", (req, res) => {
+  res.render("assignments", { mode: "detail", id: req.params.id });
+});
+
  // 一覧取得
 app.get("/api/books", (req, res) => {
   res.json(books);
@@ -246,5 +430,5 @@ app.listen(8080, () => console.log("Example app listening on port 8080!"));
 
 
 app.get("/", (req, res) => {
-  res.send("トップページ");
+  res.render("top");
 });

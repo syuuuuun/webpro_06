@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>課題期限管理システム</title>
+</head>
+<body data-mode="<%= mode %>" data-id="<%= id %>">
+
+  <h1>課題期限管理システム</h1>
+
+  <% if (mode === "list") { %>
+
+    <h2>課題一覧</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>課題名</th>
+          <th>提出期限</th>
+          <th>提出状況</th>
+        </tr>
+      </thead>
+      <tbody id="assignment-list"></tbody>
+    </table>
+
+    <a href="/assignments/create">新規登録</a>
+
+  <% } else if (mode === "detail" || mode === "delete") { %>
+
+    <h2>課題詳細</h2>
+    <div id="assignment-detail"></div>
+
+    <% if (mode === "delete") { %>
+      <p>このデータを削除しますか？</p>
+      <button id="delete-button">削除する</button>
+      <a href="/assignments/<%= id %>">キャンセル</a>
+    <% } else { %>
+      <a href="/assignments/edit/<%= id %>">編集</a>
+      <a href="/assignments/delete/<%= id %>">削除</a>
+    <% } %>
+
+  <% } else { %>
+
+    <h2><%= mode === "edit" ? "編集" : "新規登録" %></h2>
+
+    <form id="assignment-form">
+      <p>課題名：<input name="title" required></p>
+      <p>科目名：<input name="subject" required></p>
+      <p>提出期限：<input type="datetime-local" name="deadline" required></p>
+      <p>提出状況：
+        <select name="status" required>
+          <option value="未提出">未提出</option>
+          <option value="提出済み">提出済み</option>
+        </select>
+      </p>
+      <p>課題の詳細：<textarea name="description" required></textarea></p>
+      <button type="submit">保存</button>
+    </form>
+
+  <% } %>
+
+  <p id="error"></p>
+
+  <a href="/assignments">一覧へ戻る</a>
+  <a href="/">トップへ戻る</a>
+
+  <script src="/public/assignments.js"></script>
+</body>
+</html>
